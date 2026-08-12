@@ -7,7 +7,7 @@
 A self-hosted dashboard around Nmap. Clone it, run one Docker command, open
 `localhost` — every scan runs on your machine and every result stays there.
 
-[![CI](https://github.com/iamgroot400/netscope/actions/workflows/ci.yml/badge.svg)](https://github.com/iamgroot400/netscope/actions/workflows/ci.yml)
+[![CI](https://github.com/iamgroot400/Netscope/actions/workflows/ci.yml/badge.svg)](https://github.com/iamgroot400/Netscope/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-3776AB.svg)](https://www.python.org/)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16-000000.svg)](https://nextjs.org/)
@@ -136,7 +136,7 @@ in the system tray to stop animating. Docker is not usable until it does.
 Open **PowerShell** and run:
 
 ```powershell
-git clone https://github.com/iamgroot400/netscope.git
+git clone https://github.com/iamgroot400/Netscope.git
 cd netscope
 docker compose up --build
 ```
@@ -148,7 +148,7 @@ Then open **<http://localhost:3000>**.
 
 That is the whole install.
 
-> No `git`? [Download the ZIP](https://github.com/iamgroot400/netscope/archive/refs/heads/main.zip),
+> No `git`? [Download the ZIP](https://github.com/iamgroot400/Netscope/archive/refs/heads/main.zip),
 > extract it, then `cd` into the extracted folder in PowerShell.
 
 ### Windows notes
@@ -248,7 +248,7 @@ docker run --rm hello-world
 ### Step 3 — Get and run NetScope
 
 ```bash
-git clone https://github.com/iamgroot400/netscope.git
+git clone https://github.com/iamgroot400/Netscope.git
 cd netscope
 docker compose up --build
 ```
@@ -355,7 +355,7 @@ effect yet — log out and back in.
 ### Step 4 — Get and run NetScope
 
 ```bash
-git clone https://github.com/iamgroot400/netscope.git
+git clone https://github.com/iamgroot400/Netscope.git
 cd netscope
 docker compose up --build
 ```

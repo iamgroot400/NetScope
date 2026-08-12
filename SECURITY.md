@@ -4,7 +4,7 @@
 
 Please report security issues **privately** rather than in a public issue.
 
-Use [GitHub's private vulnerability reporting](https://github.com/iamgroot400/netscope/security/advisories/new)
+Use [GitHub's private vulnerability reporting](https://github.com/iamgroot400/Netscope/security/advisories/new)
 on this repository. Include:
 
 - what the issue is and where in the code it lives,

@@ -79,7 +79,7 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
     openapi_url="/openapi.json",
-    contact={"name": "NetScope", "url": "https://github.com/iamgroot400/netscope"},
+    contact={"name": "NetScope", "url": "https://github.com/iamgroot400/Netscope"},
     license_info={"name": "MIT", "url": "https://opensource.org/licenses/MIT"},
 )
 

@@ -26,7 +26,7 @@ listed honestly under **Known limitations**.
 ### Getting started
 
 ```bash
-git clone https://github.com/iamgroot400/netscope.git
+git clone https://github.com/iamgroot400/Netscope.git
 cd netscope
 docker compose up --build
 ```
@@ -161,12 +161,12 @@ back up the Docker volume before upgrading.
 ### Feedback
 
 This is a first beta and the most useful thing you can do is tell me where it
-breaks. [Open an issue](https://github.com/iamgroot400/netscope/issues) with
+breaks. [Open an issue](https://github.com/iamgroot400/Netscope/issues) with
 your OS, whether you are running Docker or local, your nmap version, and — if a
 scan misbehaved — the **Command** shown on the scan detail page.
 
 Security issues should go through
-[private vulnerability reporting](https://github.com/iamgroot400/netscope/security/advisories/new)
+[private vulnerability reporting](https://github.com/iamgroot400/Netscope/security/advisories/new)
 rather than a public issue. See [SECURITY.md](SECURITY.md).
 
 ### Disclaimer
@@ -176,4 +176,4 @@ responsible for ensuring you have permission to scan any system you target. It
 reports what nmap observed; it does not test for vulnerabilities and makes no
 claim that any service it lists is exploitable.
 
-[0.1.0-beta.1]: https://github.com/iamgroot400/netscope/releases/tag/v0.1.0-beta.1
+[0.1.0-beta.1]: https://github.com/iamgroot400/Netscope/releases/tag/v0.1.0-beta.1

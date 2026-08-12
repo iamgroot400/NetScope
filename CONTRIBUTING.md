@@ -17,7 +17,7 @@ people learn from — please do not ask for an exception.
 ## Getting set up
 
 ```bash
-git clone https://github.com/iamgroot400/netscope.git
+git clone https://github.com/iamgroot400/Netscope.git
 cd netscope
 
 # Backend

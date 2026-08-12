@@ -53,7 +53,7 @@ def _get_scan_or_404(db: Session, scan_id: str) -> Scan:
     },
     summary="Start an authorized scan",
 )
-def create_scan(payload: ScanCreate, db: Session = Depends(get_db)) -> ScanRead:
+async def create_scan(payload: ScanCreate, db: Session = Depends(get_db)) -> ScanRead:
     """Validate a target and queue a scan.
 
     Returns 202 immediately with a scan in the ``queued`` state; poll
@@ -286,3 +286,4 @@ def export_command(scan_id: str, db: Session = Depends(get_db)) -> Response:
         content=json.dumps({"command": scan.command}, indent=2),
         media_type="application/json",
     )
+

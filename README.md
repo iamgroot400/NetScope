@@ -117,64 +117,23 @@ Pick your operating system below. Each walkthrough is complete on its own.
 
 ## Windows 10/11
 
-**Requirements**
+Two steps: install Docker Desktop, then start NetScope.
 
-| | |
-|---|---|
-| OS | Windows 10 64-bit (build 19045+) or Windows 11 |
-| Virtualization | Enabled in BIOS/UEFI — most machines have this on already |
-| Disk | ~3 GB for the images |
-| RAM | 4 GB free recommended |
+### Step 1 — Install Docker Desktop
 
-### Step 1 — Enable WSL 2
-
-Docker Desktop runs its Linux containers inside WSL 2. Open **PowerShell as
-Administrator** and run:
-
-```powershell
-wsl --install
-```
-
-Reboot when it asks. If WSL is already installed, make sure it is up to date:
-
-```powershell
-wsl --update
-```
-
-> If `wsl --install` reports that virtualization is disabled, enable
-> **Intel VT-x** / **AMD-V** in your BIOS. The setting is usually under
-> *Advanced* or *CPU Configuration*.
-
-### Step 2 — Install Docker Desktop
-
-Download and run the installer:
+Download and run the installer, accepting every default:
 
 **<https://docs.docker.com/desktop/install/windows-install/>**
 
-Accept the default options — in particular leave **"Use WSL 2 instead of
-Hyper-V"** ticked. Reboot if prompted.
+The installer sets up WSL 2 for you — you do not need to configure anything
+yourself. Reboot if it asks.
 
 Then launch **Docker Desktop** from the Start menu and wait for the whale icon
 in the system tray to stop animating. Docker is not usable until it does.
 
-> Docker Desktop does not start automatically on boot unless you enable it in
-> **Settings → General → Start Docker Desktop when you sign in**. If you skip
-> that, launch it manually before using NetScope.
+### Step 2 — Start NetScope
 
-### Step 3 — Verify Docker works
-
-Open **PowerShell** (normal, not admin) and run:
-
-```powershell
-docker --version
-docker compose version
-docker run --rm hello-world
-```
-
-All three should succeed. The last one downloads a tiny image and prints a
-confirmation message — if it works, your Docker installation is sound.
-
-### Step 4 — Get and run NetScope
+Open **PowerShell** and run:
 
 ```powershell
 git clone https://github.com/iamgroot400/netscope.git
@@ -182,35 +141,60 @@ cd netscope
 docker compose up --build
 ```
 
-No `git`? [Download the ZIP](https://github.com/iamgroot400/netscope/archive/refs/heads/main.zip),
-extract it, then `cd` into the extracted folder in PowerShell.
-
 The first run builds both images and takes a few minutes. Later runs start in
 seconds.
 
-### Step 5 — Open it
+Then open **<http://localhost:3000>**.
 
-**<http://localhost:3000>**
+That is the whole install.
+
+> No `git`? [Download the ZIP](https://github.com/iamgroot400/netscope/archive/refs/heads/main.zip),
+> extract it, then `cd` into the extracted folder in PowerShell.
 
 ### Windows notes
 
-- **Windows Defender may prompt** the first time Docker sets up networking.
-  Allow it on private networks.
 - **Scan your own PC with `host.docker.internal`**, not `127.0.0.1`. Inside the
   container, loopback is the container itself.
-- **Limit WSL memory** if Docker feels heavy. Create `C:\Users\<you>\.wslconfig`:
-
-  ```ini
-  [wsl2]
-  memory=4GB
-  processors=2
-  ```
-
-  Then `wsl --shutdown` and restart Docker Desktop.
+- **Windows Defender may prompt** the first time Docker sets up networking.
+  Allow it on private networks.
+- **Docker Desktop does not start on boot** unless you enable it in
+  **Settings → General**. Otherwise launch it before using NetScope.
 - **Scan data lives in a Docker volume** managed by WSL, not in your project
   folder. `docker compose down -v` is what deletes it.
 - SYN scans, UDP scans and OS detection are unavailable — see
   [what works where](#what-works-on-which-platform).
+
+<details>
+<summary><b>If Docker Desktop will not start</b></summary>
+
+Almost always WSL 2 or virtualization. In **PowerShell as Administrator**:
+
+```powershell
+wsl --install     # if WSL is missing entirely
+wsl --update      # if it is installed but out of date
+wsl --shutdown    # then relaunch Docker Desktop
+```
+
+If `wsl --install` reports virtualization is disabled, enable **Intel VT-x** or
+**AMD-V** in your BIOS/UEFI — usually under *Advanced* or *CPU Configuration*.
+
+To confirm Docker is healthy once it starts:
+
+```powershell
+docker run --rm hello-world
+```
+
+If Docker feels heavy, cap its memory by creating `C:\Users\<you>\.wslconfig`:
+
+```ini
+[wsl2]
+memory=4GB
+processors=2
+```
+
+Then `wsl --shutdown` and restart Docker Desktop.
+
+</details>
 
 ---
 

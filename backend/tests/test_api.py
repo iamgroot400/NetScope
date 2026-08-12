@@ -8,8 +8,11 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core import rate_limit as rate_limit_module
-from app.models import Scan
-from app.scanner import runner
+from app.models import Scan, ScanProfile
+from app.scanner import orchestrator, runner
+from app.scanner.orchestrator import ScanManager
+from app.scanner.runner import NmapResult
+from app.scanner.targets import validate_target
 
 
 @pytest.fixture
@@ -148,6 +151,51 @@ class TestScanCreationValidation:
         )
         assert response.status_code == 503
         assert "nmap" in response.json()["detail"].lower()
+
+
+class TestScanReachesTheWorker:
+    """The submission path with `scan_manager.submit` NOT mocked.
+
+    Every other success-path test replaces `submit` with a no-op, which is
+    convenient but hides the one thing that has to work: `submit` calls
+    `asyncio.create_task`, and that raises "no running event loop" unless the
+    endpoint is `async def`. A sync `def` handler runs in FastAPI's threadpool,
+    where there is no loop, so every real scan would 500 while the mocked tests
+    stayed green.
+    """
+
+    def test_submission_does_not_error(
+        self, client: TestClient, nmap_present, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Stub the nmap invocation only — the task creation is under test.
+        async def fake_run(_arguments, timeout_seconds=None):
+            return NmapResult(
+                returncode=0,
+                stdout="<?xml version='1.0'?><nmaprun version='7.94'></nmaprun>",
+                stderr="",
+                duration_seconds=0.01,
+                timed_out=False,
+                command=["nmap"],
+            )
+
+        monkeypatch.setattr(orchestrator.runner, "run_nmap", fake_run)
+        monkeypatch.setattr(orchestrator.runner, "resolve_executable", lambda: "/usr/bin/nmap")
+
+        response = client.post(
+            "/api/scans", json={"target": "10.0.0.5", "profile": "quick", "authorized": True}
+        )
+
+        assert response.status_code == 202, response.text
+        assert response.json()["status"] == "queued"
+
+    # submit() builds the coroutine before create_task() rejects it, so Python
+    # warns that it was never awaited. That is inherent to what is being proven.
+    @pytest.mark.filterwarnings("ignore:coroutine .* was never awaited:RuntimeWarning")
+    def test_submit_requires_a_running_event_loop(self) -> None:
+        """Document the constraint directly, so the reason is not lost."""
+        manager = ScanManager()
+        with pytest.raises(RuntimeError, match="no running event loop"):
+            manager.submit("scan-id", validate_target("10.0.0.5"), ScanProfile.QUICK, None)
 
 
 class TestScanCreationSuccess:

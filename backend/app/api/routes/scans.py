@@ -286,4 +286,3 @@ def export_command(scan_id: str, db: Session = Depends(get_db)) -> Response:
         content=json.dumps({"command": scan.command}, indent=2),
         media_type="application/json",
     )
-

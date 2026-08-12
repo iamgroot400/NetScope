@@ -9,10 +9,14 @@ A walkthrough of a typical session, and what the numbers actually mean.
 Start with your own machine — authorization is not in question:
 
 1. **New scan** in the top right.
-2. Target: `127.0.0.1` (or `host.docker.internal` if you are running under
-   Docker and want to scan the Windows/macOS host rather than the container).
+2. Target: **`host.docker.internal`** if you are running NetScope with Docker
+   (this is your computer as seen from inside the container), or `127.0.0.1` if
+   you are running the backend directly on your machine.
 3. Profile: **Quick**.
 4. Tick the authorization box, then **Start scan**.
+
+> Under Docker, `127.0.0.1` refers to the *container's* own loopback, not your
+> computer, so it will find nothing useful.
 
 You land on the scan page, which polls until nmap finishes. A Quick scan of a
 single host takes seconds.

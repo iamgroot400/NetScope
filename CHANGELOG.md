@@ -37,8 +37,10 @@ Open <http://localhost:3000>. The API and its OpenAPI docs are at
 **Requirements:** Docker Desktop (Windows/macOS) or Docker Engine (Linux).
 Nothing else — Python, Node and nmap all ship inside the containers.
 
-A good first scan is `127.0.0.1` with the **Quick** profile: it is your own
-machine, so authorization is not in question.
+A good first scan is `host.docker.internal` with the **Quick** profile — that is
+your own computer as seen from inside the container, so authorization is not in
+question. Avoid `127.0.0.1`, which inside a container refers to the container
+itself rather than your machine.
 
 ### Added
 

@@ -5,6 +5,10 @@
 # Everything runs on your machine. The database is a SQLite file in the
 # `netscope-data` volume, and nothing is ever sent anywhere.
 
+# Pinned so the project name — and therefore the container and volume names —
+# does not change with the folder you cloned into.
+name: netscope
+
 services:
   backend:
     build:
@@ -38,6 +42,13 @@ services:
     # cap_add:
     #   - NET_RAW
     #   - NET_ADMIN
+
+    # Lets you scan the machine hosting Docker by targeting
+    # `host.docker.internal`. Docker Desktop provides this name automatically;
+    # this mapping adds it on Linux too, so the documented first scan works the
+    # same everywhere.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
     volumes:
       # Scan results survive `docker compose down`. Remove the volume with

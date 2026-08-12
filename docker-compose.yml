@@ -1,0 +1,69 @@
+# NetScope — self-hosted network reconnaissance.
+#
+#   docker compose up --build     then open http://localhost:3000
+#
+# Everything runs on your machine. The database is a SQLite file in the
+# `netscope-data` volume, and nothing is ever sent anywhere.
+
+services:
+  backend:
+    build:
+      context: ./backend
+    container_name: netscope-backend
+    restart: unless-stopped
+    environment:
+      NETSCOPE_DATABASE_URL: sqlite:////app/data/netscope.db
+      NETSCOPE_ENVIRONMENT: production
+
+      # --- Scan policy -------------------------------------------------
+      # Wall-clock ceiling for one scan, and for one host inside it.
+      NETSCOPE_SCAN_TIMEOUT_SECONDS: "900"
+      NETSCOPE_HOST_TIMEOUT_SECONDS: "300"
+      NETSCOPE_MAX_CONCURRENT_SCANS: "2"
+      # Largest CIDR accepted, in addresses. 1024 = /22.
+      NETSCOPE_MAX_CIDR_HOSTS: "1024"
+
+      # Set to a comma-separated list to hard-restrict this instance, e.g.
+      #   NETSCOPE_ALLOWED_TARGET_NETWORKS: "192.168.1.0/24,10.0.0.0/8"
+      NETSCOPE_ALLOWED_TARGET_NETWORKS: ""
+      # Set to "false" to refuse any target outside private/lab address space.
+      NETSCOPE_ALLOW_PUBLIC_TARGETS: "true"
+
+      # SYN scans, UDP scans and OS detection need raw sockets. The container
+      # runs as a non-root user without CAP_NET_RAW, so this stays false and
+      # NetScope transparently uses TCP connect scans instead. To enable them
+      # on Linux, uncomment cap_add below and set this to "true".
+      NETSCOPE_ENABLE_PRIVILEGED_SCANS: "false"
+
+    # cap_add:
+    #   - NET_RAW
+    #   - NET_ADMIN
+
+    volumes:
+      # Scan results survive `docker compose down`. Remove the volume with
+      # `docker compose down -v` if you want a clean slate.
+      - netscope-data:/app/data
+
+    # Published so you can hit the OpenAPI docs at http://localhost:8000/docs.
+    # The web UI does not need it — the frontend proxies to this service over
+    # the internal Docker network.
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: netscope-frontend
+    restart: unless-stopped
+    environment:
+      # Server-side only: the browser never sees this and only ever talks to
+      # localhost:3000, which is why no CORS configuration is required.
+      NETSCOPE_API_URL: http://backend:8000
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  netscope-data:

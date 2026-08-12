@@ -1,2 +1,25 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Normalise line endings.
+#
+# NetScope is developed on Windows and built into Linux containers. Without
+# this, CRLF endings can reach the image and break shebangs and config parsing.
+* text=auto eol=lf
+
+# Files that must stay LF regardless of platform.
+*.sh        text eol=lf
+Dockerfile  text eol=lf
+*.py        text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+
+# Windows-only helpers keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary — never diff or convert.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.ico binary
+
+# Lockfiles are generated; collapse them in diffs and reviews.
+package-lock.json linguist-generated=true -diff

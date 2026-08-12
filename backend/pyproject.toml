@@ -1,0 +1,55 @@
+[project]
+name = "netscope-backend"
+version = "0.1.0"
+description = "NetScope API — authorized network reconnaissance over nmap."
+requires-python = ">=3.12"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 96
+target-version = "py312"
+exclude = [".venv", "alembic/versions", "data"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "I",    # import sorting
+    "B",    # bugbear
+    "UP",   # pyupgrade
+    "S",    # bandit — security lint matters in this codebase
+    "C4",   # comprehensions
+    "SIM",  # simplify
+    "RUF",
+]
+ignore = [
+    "E501",   # line length is handled by the formatter
+    "B008",   # FastAPI's Depends() in defaults is the documented pattern
+    "S104",   # binding 0.0.0.0 is intentional inside a container
+    # `class Foo(str, Enum)` is the idiom pydantic and SQLAlchemy are built
+    # around. StrEnum changes str() semantics, which would alter the values
+    # already persisted in existing databases.
+    "UP042",
+    # En dashes in user-facing strings ("1–2 ports", "10–60 minutes") are
+    # deliberate typography, not homoglyph mistakes.
+    "RUF001",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests deliberately contain injection payloads, asserts, and hardcoded values.
+"tests/**" = ["S101", "S105", "S106", "S108", "S603", "S607"]
+# The runner's whole job is spawning a subprocess; it is reviewed by hand and
+# covered by tests asserting no shell is ever used.
+"app/scanner/runner.py" = ["S603"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+source = ["app"]
+omit = ["app/main.py", "alembic/*"]

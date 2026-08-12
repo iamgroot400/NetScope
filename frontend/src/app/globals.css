@@ -1,0 +1,219 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   NetScope design system
+   ==========================================================================
+
+   The reference point is an analysis workstation, not a marketing site:
+   flat neutral surfaces, hairline borders, one accent, and colour spent
+   almost entirely on port/host state so results read at a glance.
+
+   Rules this file encodes, so components never invent their own values:
+
+   * Radius is small (4–8px). Large radii read as consumer SaaS.
+   * Elevation comes from borders, not shadows. Shadows are reserved for
+     things that genuinely float above the page (dialog, popover, tooltip).
+   * Network data — IPs, ports, protocols, versions, commands, IDs — is set
+     in mono with tabular figures. Prose and labels stay in the UI sans.
+   * Motion only communicates state (running, loading). Nothing loops for
+     decoration.
+
+   Fonts are the platform stack: no webfont fetch, so the Docker image builds
+   offline and the running app makes zero third-party requests.
+   ========================================================================== */
+
+@theme {
+  /* --- Surfaces ---------------------------------------------------------
+     A four-step neutral ramp. Anything needing more separation than this
+     wants a border, not another background. */
+  --color-background: oklch(0.171 0.011 256);
+  --color-surface: oklch(0.204 0.012 256);
+  --color-surface-raised: oklch(0.238 0.013 256);
+  --color-surface-inset: oklch(0.152 0.011 256);
+
+  --color-border: oklch(0.279 0.013 256);
+  --color-border-strong: oklch(0.352 0.016 256);
+
+  /* --- Text -------------------------------------------------------------
+     Three levels only. Measured contrast against --color-surface, which is the
+     worst case since panels sit on top of the page background:
+       foreground 15.5:1 · muted 7.3:1 · subtle 5.4:1
+     `subtle` carries 11px eyebrow labels, so it is kept well clear of the
+     4.5:1 floor rather than just over it. */
+  --color-foreground: oklch(0.947 0.005 256);
+  --color-muted: oklch(0.724 0.016 256);
+  --color-subtle: oklch(0.641 0.018 256);
+
+  /* --- Accent -----------------------------------------------------------
+     Exactly one. Used for primary actions, active nav, focus, and selection. */
+  --color-primary: oklch(0.643 0.169 254);
+  --color-primary-hover: oklch(0.693 0.162 254);
+  --color-primary-foreground: oklch(0.152 0.02 254);
+  --color-primary-subtle: oklch(0.318 0.084 254);
+
+  /* --- Semantic state ---------------------------------------------------
+     open / filtered / closed | up / down | ok / warn / error. Hue plus a
+     shape or text label always carry the meaning together, never hue alone. */
+  --color-success: oklch(0.746 0.146 163);
+  --color-success-subtle: oklch(0.312 0.066 163);
+  --color-warning: oklch(0.796 0.142 79);
+  --color-warning-subtle: oklch(0.336 0.066 79);
+  --color-danger: oklch(0.672 0.196 22);
+  --color-danger-subtle: oklch(0.319 0.094 22);
+  --color-info: oklch(0.741 0.111 232);
+  --color-info-subtle: oklch(0.314 0.058 232);
+
+  /* --- Type -------------------------------------------------------------
+     UI sans for prose and chrome; mono for every piece of network data. */
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, "SF Mono", "Cascadia Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Scale. Dense by design — this is a data tool, not a landing page. */
+  --text-micro: 0.6875rem; /* 11px — uppercase section/eyebrow labels */
+  --text-micro--line-height: 1rem;
+  --text-xs: 0.75rem; /* 12px — metadata, helper text */
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.8125rem; /* 13px — body, table cells, controls */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem; /* 14px — emphasised body */
+  --text-base--line-height: 1.375rem;
+  --text-lg: 1.0625rem; /* 17px — panel/section titles */
+  --text-lg--line-height: 1.5rem;
+  --text-xl: 1.3125rem; /* 21px — page titles */
+  --text-xl--line-height: 1.75rem;
+  --text-metric: 1.75rem; /* 28px — metric values */
+  --text-metric--line-height: 2rem;
+
+  /* --- Radius -----------------------------------------------------------
+     Small and consistent. Controls 6px, panels 8px. */
+  --radius-control: 0.375rem;
+  --radius-panel: 0.5rem;
+
+  /* --- Elevation --------------------------------------------------------
+     Only for genuinely floating layers. */
+  --shadow-overlay: 0 16px 40px -12px oklch(0 0 0 / 0.7);
+
+  --animate-shimmer: shimmer 1.5s ease-in-out infinite;
+  --animate-status-pulse: status-pulse 2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+/* Reserved for in-flight scans. Nothing else in the UI pulses. */
+@keyframes status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* One focus treatment across every control, including Radix primitives. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-control);
+  }
+
+  ::selection {
+    background-color: var(--color-primary-subtle);
+    color: var(--color-foreground);
+  }
+
+  ::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 999px;
+    border: 3px solid var(--color-background);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-subtle);
+  }
+}
+
+@layer components {
+  /* Network data: IPs, ports, protocols, versions, commands, scan IDs.
+     Slightly tightened and always tabular so columns align down a table. */
+  .data {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8125rem;
+    letter-spacing: -0.01em;
+  }
+
+  /* Uppercase eyebrow used for section headings and table-adjacent labels.
+     This is the main structural device instead of wrapping everything in a card. */
+  .eyebrow {
+    font-size: var(--text-micro);
+    line-height: var(--text-micro--line-height);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface) 25%,
+      var(--color-surface-raised) 50%,
+      var(--color-surface) 75%
+    );
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
